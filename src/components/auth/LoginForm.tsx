@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,14 +12,28 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<'doctor' | 'patient' | 'admin' | null>(null);
   const { login, switchRole } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedRole) {
-      // For demo purposes, use the quick login
-      switchRole(selectedRole);
-    } else {
-      await login(email, password);
+    try {
+      setError(null);
+      if (selectedRole) {
+        // For admin/doctor the backend expects a username field; for patient it expects email
+        await login(email, password, selectedRole as any);
+      } else {
+        // default to patient/email login
+        await login(email, password);
+      }
+      // After successful login, redirect based on the selected role (or default to patient dashboard)
+      const destination = selectedRole === 'admin' ? '/admin' : selectedRole === 'doctor' ? '/doctor' : '/dashboard';
+      navigate(destination);
+    } catch (err: any) {
+      // Show a friendly error message to the user
+      const msg = err?.message || 'Login failed';
+      setError(msg);
+      console.error('Login failed', err);
     }
   };
 
@@ -27,6 +42,7 @@ export function LoginForm() {
     { role: 'patient' as const, icon: User, title: 'Patient Portal', description: 'View your health records and book appointments', color: 'from-green-500 to-emerald-500' },
     { role: 'admin' as const, icon: Shield, title: 'Admin Portal', description: 'Manage system and user accounts', color: 'from-purple-500 to-pink-500' },
   ];
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-primary/10 p-4">
@@ -84,11 +100,13 @@ export function LoginForm() {
             <CardContent>
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">
+                    {selectedRole === 'admin' || selectedRole === 'doctor' ? 'Username' : 'Email'}
+                  </Label>
                   <Input
                     id="email"
-                    type="email"
-                    placeholder="Enter your email"
+                    type={selectedRole === 'admin' || selectedRole === 'doctor' ? 'text' : 'email'}
+                    placeholder={selectedRole === 'admin' || selectedRole === 'doctor' ? 'Enter your username' : 'Enter your email'}
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     required
@@ -119,6 +137,11 @@ export function LoginForm() {
                 <Button type="submit" className="w-full">
                   Login
                 </Button>
+                {error && (
+                  <div className="text-sm text-red-600 mt-2 text-center" role="alert">
+                    {error}
+                  </div>
+                )}
                 
                 <Button 
                   type="button" 

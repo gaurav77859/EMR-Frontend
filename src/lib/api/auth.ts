@@ -146,6 +146,15 @@ export async function logout(role: "user" | "doctor" | "admin") {
 
 // Optional helper to persist session client-side
 export function storeSession(res: SignInResponse) {
+  // Log the exact sign-in response so developers can see the JSON payload when a token is received.
+  // This will show up in the browser console while running the frontend dev server.
+  try {
+    // eslint-disable-next-line no-console
+    console.log('[auth] storeSession - sign-in response:', res);
+  } catch (e) {
+    // ignore logging errors
+  }
+
   localStorage.setItem("accessToken", res.accessToken);
   localStorage.setItem("refreshToken", res.refreshToken);
   localStorage.setItem("user", JSON.stringify(res.user));

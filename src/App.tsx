@@ -16,6 +16,10 @@ import ViewRecords from "./pages/ViewRecords";
 import DoctorProfile from "./pages/DoctorProfile";
 import Prescriptions from "./pages/Prescriptions";
 import QRScanner from "./pages/QRScanner";
+import { LoginForm } from "@/components/auth/LoginForm";
+import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
+import { DoctorDashboard } from "@/components/dashboard/DoctorDashboard";
+import { PatientDashboard } from "@/components/dashboard/PatientDashboard";
 
 const queryClient = new QueryClient();
 
@@ -28,8 +32,12 @@ const App = () => (
         <BrowserRouter>
           <AppLayout>
             <Routes>
+              <Route path="/login" element={<LoginForm />} />
               <Route path="/" element={<Index />} />
               <Route path="/dashboard" element={<Index />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/doctor" element={<DoctorDashboard />} />
+              <Route path="/patient" element={<PatientDashboard />} />
               <Route path="/book-appointment" element={<BookAppointment />} />
               <Route path="/check-risk" element={<CheckRisk />} />
               <Route path="/analytics" element={<Analytics />} />

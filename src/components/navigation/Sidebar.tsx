@@ -132,7 +132,7 @@ function SidebarContent({ user, navigation, logout }: { user: any; navigation: a
         <div className="flex items-center space-x-3">
           <Avatar>
             <AvatarFallback>
-              {user.name.split(' ').map((n: string) => n[0]).join('')}
+              {user?.name?.split(" ").map((n) => n[0]).join("") || ""}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
